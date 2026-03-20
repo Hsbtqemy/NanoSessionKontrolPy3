@@ -1,7 +1,7 @@
 #Embedded file name: /Users/versonator/Hudson/live/Projects/AppLive/Resources/MIDI Remote Scripts/MackieControl/ChannelStripController.py
 from itertools import chain
 
-from MHControlComponent import *
+from .MHControlComponent import *
 from _Generic.Devices import *
 
 
@@ -180,7 +180,7 @@ class ChannelStripController(MHControlComponent):
                 self.__switch_to_next_page()
         elif switch_id == SID_FADERBANK_PREV_BANK:
             if value == BUTTON_PRESSED:
-                    print 'Previous scene'
+                    print('Previous scene')
                     self.song().undo() #MH
 #MH                if self.shift_is_pressed():
 #MH                    self.__set_channel_offset(0)
@@ -188,7 +188,7 @@ class ChannelStripController(MHControlComponent):
 #MH                    self.__set_channel_offset(self.__strip_offset() - len(self.__channel_strips))
         elif switch_id == SID_FADERBANK_NEXT_BANK:
             if value == BUTTON_PRESSED:
-                print 'Next scene'
+                print('Next scene')
                 self.song().redo() #MH
 #MH                if self.shift_is_pressed():
 #MH                    last_possible_offset = (self.__controlled_num_of_tracks() - self.__strip_offset()) / len(self.__channel_strips) * len(self.__channel_strips) + self.__strip_offset()
@@ -241,7 +241,8 @@ class ChannelStripController(MHControlComponent):
             pass
         else:
             channel_strip = self.__channel_strips[stack_offset + strip_index]
-            raise not channel_strip.assigned_track() or not channel_strip.assigned_track().has_audio_output or AssertionError, 'in every other mode, the midimap should handle the messages'
+            if channel_strip.assigned_track() and channel_strip.assigned_track().has_audio_output:
+                raise AssertionError('in every other mode, the midimap should handle the messages')
 
     def handle_fader_touch(self, strip_offset, stack_offset, touched):
         """ forwarded to us by the channel_strips """
@@ -250,6 +251,7 @@ class ChannelStripController(MHControlComponent):
     def handle_pressed_v_pot(self, strip_index, stack_offset):
         """ forwarded to us by the channel_strips """
         if self.__assignment_mode == CSM_VOLPAN or self.__assignment_mode == CSM_SENDS or self.__assignment_mode == CSM_PLUGINS and self.__plugin_mode == PCM_PARAMETERS:
+            param = None
             if stack_offset + strip_index in range(0, len(self.__channel_strips)):
                 param = self.__channel_strips[stack_offset + strip_index].v_pot_parameter()
             if param and param.is_enabled:
@@ -292,29 +294,29 @@ class ChannelStripController(MHControlComponent):
     def __send_parameter(self, strip_index, stack_index):
         """ Return the send parameter that is assigned to the given channel strip
         """
-        if not self.__assignment_mode == CSM_SENDS:
+        if self.__assignment_mode != CSM_SENDS:
             raise AssertionError
-            send_index = strip_index + stack_index + self.__send_mode_offset
-            p = send_index < len(self.song().view.selected_track.mixer_device.sends) and self.song().view.selected_track.mixer_device.sends[send_index]
+        send_index = strip_index + stack_index + self.__send_mode_offset
+        sends = self.song().view.selected_track.mixer_device.sends
+        if send_index < len(sends):
+            p = sends[send_index]
             return (p, p.name)
         return (None, None)
 
     def __plugin_parameter(self, strip_index, stack_index):
         """ Return the parameter that is assigned to the given channel strip
         """
-        if not self.__assignment_mode == CSM_PLUGINS:
+        if self.__assignment_mode != CSM_PLUGINS:
             raise AssertionError
-            return self.__plugin_mode == PCM_DEVICES and (None, None)
-        elif not (self.__plugin_mode == PCM_PARAMETERS and self.__chosen_plugin):
-            raise AssertionError
+        if self.__plugin_mode == PCM_DEVICES:
+            return (None, None)
+        if self.__plugin_mode == PCM_PARAMETERS and self.__chosen_plugin:
             parameters = self.__ordered_plugin_parameters
             parameter_index = strip_index + stack_index + self.__plugin_mode_offsets[PCM_PARAMETERS]
             if parameter_index >= 0 and parameter_index < len(parameters):
                 return parameters[parameter_index]
-            else:
-                return (None, None)
-        else:
-            raise 0 or AssertionError
+            return (None, None)
+        raise AssertionError
 
     def __any_slider_is_touched(self):
         for s in self.__channel_strips:
@@ -345,19 +347,18 @@ class ChannelStripController(MHControlComponent):
             sel_track = self.song().view.selected_track
             if self.__plugin_mode == PCM_DEVICES:
                 return self.__plugin_mode_offsets[PCM_DEVICES] + len(self.__channel_strips) < len(sel_track.devices)
-            elif not (self.__plugin_mode == PCM_PARAMETERS and self.__chosen_plugin):
-                raise AssertionError
+            if self.__plugin_mode == PCM_PARAMETERS and self.__chosen_plugin:
                 parameters = self.__ordered_plugin_parameters
                 return self.__plugin_mode_offsets[PCM_PARAMETERS] + len(self.__channel_strips) < len(parameters)
-            else:
-                raise 0 or AssertionError
+            raise AssertionError
         elif self.__assignment_mode == CSM_SENDS:
             return self.__send_mode_offset + len(self.__channel_strips) < len(self.song().return_tracks)
         else:
             return False
 
     def __available_routing_targets(self, channel_strip):
-        raise self.__assignment_mode == CSM_IO or AssertionError
+        if self.__assignment_mode != CSM_IO:
+            raise AssertionError
         t = channel_strip.assigned_track()
         if t:
             if self.__sub_mode_in_io_mode == CSM_IO_MODE_INPUT_MAIN:
@@ -369,12 +370,13 @@ class ChannelStripController(MHControlComponent):
             elif self.__sub_mode_in_io_mode == CSM_IO_MODE_OUTPUT_SUB:
                 return t.output_sub_routings
             else:
-                raise 0 or AssertionError
+                raise AssertionError
         else:
             return None
 
     def __routing_target(self, channel_strip):
-        raise self.__assignment_mode == CSM_IO or AssertionError
+        if self.__assignment_mode != CSM_IO:
+            raise AssertionError
         t = channel_strip.assigned_track()
         if t:
             if self.__sub_mode_in_io_mode == CSM_IO_MODE_INPUT_MAIN:
@@ -386,12 +388,13 @@ class ChannelStripController(MHControlComponent):
             elif self.__sub_mode_in_io_mode == CSM_IO_MODE_OUTPUT_SUB:
                 return t.current_output_sub_routing
             else:
-                raise 0 or AssertionError
+                raise AssertionError
         else:
             return None
 
     def __set_routing_target(self, channel_strip, target_string):
-        raise self.__assignment_mode == CSM_IO or AssertionError
+        if self.__assignment_mode != CSM_IO:
+            raise AssertionError
         t = channel_strip.assigned_track()
         if t:
             if self.__sub_mode_in_io_mode == CSM_IO_MODE_INPUT_MAIN:
@@ -403,7 +406,7 @@ class ChannelStripController(MHControlComponent):
             elif self.__sub_mode_in_io_mode == CSM_IO_MODE_OUTPUT_SUB:
                 t.current_output_sub_routing = target_string
             else:
-                raise 0 or AssertionError
+                raise AssertionError
 
     def __set_channel_offset(self, new_offset):
         """ Set and validate a new channel_strip offset, which shifts all available channel
@@ -464,20 +467,21 @@ class ChannelStripController(MHControlComponent):
         """
         if not (new_mode >= 0 and new_mode < PCM_NUMMODES):
             raise AssertionError
-            if self.__plugin_mode != new_mode:
-                self.__plugin_mode = new_mode
-                self.__reassign_channel_strip_parameters(for_display_only=False)
-                self.request_rebuild_midi_map()
-                self.__plugin_mode == PCM_DEVICES and self.__update_vpot_leds_in_plugins_device_choose_mode()
-            else:
-                for plugin in self.__displayed_plugins:
-                    if plugin != None:
-                        plugin.remove_name_listener(self.__update_plugin_names)
+        if self.__plugin_mode != new_mode:
+            self.__plugin_mode = new_mode
+            self.__reassign_channel_strip_parameters(for_display_only=False)
+            self.request_rebuild_midi_map()
+            if self.__plugin_mode == PCM_DEVICES:
+                self.__update_vpot_leds_in_plugins_device_choose_mode()
+        else:
+            for plugin in self.__displayed_plugins:
+                if plugin != None:
+                    plugin.remove_name_listener(self.__update_plugin_names)
 
-                self.__displayed_plugins = []
-            self.__update_page_switch_leds()
-            self.__update_flip_led()
-            self.__update_page_switch_leds()
+            self.__displayed_plugins = []
+        self.__update_page_switch_leds()
+        self.__update_flip_led()
+        self.__update_page_switch_leds()
 
     def __switch_to_prev_page(self):
         """ Switch to the previous page in the non track strip modes (choosing plugs, or
@@ -507,7 +511,7 @@ class ChannelStripController(MHControlComponent):
             elif self.__assignment_mode == CSM_SENDS:
                 self.__send_mode_offset += len(self.__channel_strips)
             else:
-                raise 0 or AssertionError
+                raise AssertionError
             self.__reassign_channel_strip_parameters(for_display_only=False)
             self.__update_channel_strip_strings()
             self.__update_page_switch_leds()
@@ -579,7 +583,7 @@ class ChannelStripController(MHControlComponent):
 
     def __apply_meter_mode(self):
         """ Update the meter mode in the displays and channel strips """
-        enabled = self.__meters_enabled and self.__assignment_mode is CSM_VOLPAN
+        enabled = self.__meters_enabled and self.__assignment_mode == CSM_VOLPAN
         for s in self.__channel_strips:
             s.enable_meter_mode(enabled)
 
@@ -609,8 +613,7 @@ class ChannelStripController(MHControlComponent):
         elif self.__assignment_mode == CSM_PLUGINS:
             sid_on_switch = SID_ASSIGNMENT_PLUG_INS
         else:
-            raise 0 or AssertionError
-            sid_on_switch = None
+            raise AssertionError
         for s in (SID_ASSIGNMENT_IO,
          SID_ASSIGNMENT_SENDS,
          SID_ASSIGNMENT_PAN,
@@ -624,36 +627,38 @@ class ChannelStripController(MHControlComponent):
         """ Cryptically label the current assignment mode in the 2char display above
             the assignment buttons
         """
+        ass_string = []
         if self.__assignment_mode == CSM_VOLPAN:
             ass_string = ['P', 'N']
-        else:
-            if self.__assignment_mode == CSM_PLUGINS or self.__assignment_mode == CSM_SENDS:
-                ass_string = self.__last_attached_selected_track == self.song().master_track and ['M', 'A']
-            for t in self.song().return_tracks:
-                if t == self.__last_attached_selected_track:
-                    ass_string = ['R', chr(ord('A') + list(self.song().return_tracks).index(t))]
-                    break
-
-            for t in self.song().visible_tracks:
-                if t == self.__last_attached_selected_track:
-                    ass_string = list('%.2d' % min(99, list(self.song().visible_tracks).index(t) + 1))
-                    break
-
-            if not ass_string:
-                raise AssertionError
-            elif self.__assignment_mode == CSM_IO:
-                if self.__sub_mode_in_io_mode == CSM_IO_MODE_INPUT_MAIN:
-                    ass_string = ['I', "'"]
-                elif self.__sub_mode_in_io_mode == CSM_IO_MODE_INPUT_SUB:
-                    ass_string = ['I', ',']
-                elif self.__sub_mode_in_io_mode == CSM_IO_MODE_OUTPUT_MAIN:
-                    ass_string = ['0', "'"]
-                elif self.__sub_mode_in_io_mode == CSM_IO_MODE_OUTPUT_SUB:
-                    ass_string = ['0', ',']
-                else:
-                    raise 0 or AssertionError
+        elif self.__assignment_mode == CSM_IO:
+            if self.__sub_mode_in_io_mode == CSM_IO_MODE_INPUT_MAIN:
+                ass_string = ['I', "'"]
+            elif self.__sub_mode_in_io_mode == CSM_IO_MODE_INPUT_SUB:
+                ass_string = ['I', ',']
+            elif self.__sub_mode_in_io_mode == CSM_IO_MODE_OUTPUT_MAIN:
+                ass_string = ['0', "'"]
+            elif self.__sub_mode_in_io_mode == CSM_IO_MODE_OUTPUT_SUB:
+                ass_string = ['0', ',']
             else:
-                raise 0 or AssertionError
+                raise AssertionError
+        elif self.__assignment_mode == CSM_PLUGINS or self.__assignment_mode == CSM_SENDS:
+            if self.__last_attached_selected_track == self.song().master_track:
+                ass_string = ['M', 'A']
+            else:
+                for t in self.song().return_tracks:
+                    if t == self.__last_attached_selected_track:
+                        ass_string = ['R', chr(ord('A') + list(self.song().return_tracks).index(t))]
+                        break
+
+                if not ass_string:
+                    for t in self.song().visible_tracks:
+                        if t == self.__last_attached_selected_track:
+                            ass_string = list('%.2d' % min(99, list(self.song().visible_tracks).index(t) + 1))
+                            break
+        else:
+            raise AssertionError
+        if not ass_string:
+            ass_string = [' ', ' ']
         self.send_midi((CC_STATUS, 75, g7_seg_led_conv_table[ass_string[0]]))
         self.send_midi((CC_STATUS, 74, g7_seg_led_conv_table[ass_string[1]]))
 
@@ -691,8 +696,10 @@ class ChannelStripController(MHControlComponent):
             This will enlighten all poties which can be pressed to choose a device
             for editing, and unlight all poties where pressing will have no effect
         """
-        raise self.__assignment_mode == CSM_PLUGINS or AssertionError
-        raise self.__plugin_mode == PCM_DEVICES or AssertionError
+        if self.__assignment_mode != CSM_PLUGINS:
+            raise AssertionError
+        if self.__plugin_mode != PCM_DEVICES:
+            raise AssertionError
         sel_track = self.song().view.selected_track
         count = 0
         for s in self.__channel_strips:
@@ -734,7 +741,8 @@ class ChannelStripController(MHControlComponent):
                 self.__update_plugin_names()
 
     def __update_plugin_names(self):
-        raise self.__assignment_mode == CSM_PLUGINS and self.__plugin_mode == PCM_DEVICES or AssertionError
+        if not (self.__assignment_mode == CSM_PLUGINS and self.__plugin_mode == PCM_DEVICES):
+            raise AssertionError
         device_strings = []
         for plugin in self.__displayed_plugins:
             if plugin != None:
@@ -838,8 +846,10 @@ class ChannelStripController(MHControlComponent):
         self.request_rebuild_midi_map()
 
     def __on_parameter_list_of_chosen_plugin_changed(self):
-        raise self.__chosen_plugin != None or AssertionError
-        raise self.__plugin_mode == PCM_PARAMETERS or AssertionError
+        if self.__chosen_plugin == None:
+            raise AssertionError
+        if self.__plugin_mode != PCM_PARAMETERS:
+            raise AssertionError
         self.__reorder_parameters()
         self.__reassign_channel_strip_parameters(for_display_only=False)
         self.request_rebuild_midi_map()
@@ -847,7 +857,7 @@ class ChannelStripController(MHControlComponent):
     def __reorder_parameters(self):
         result = []
         if self.__chosen_plugin:
-            if self.__chosen_plugin.class_name in DEVICE_DICT.keys():
+            if self.__chosen_plugin.class_name in list(DEVICE_DICT.keys()):
                 device_banks = DEVICE_DICT[self.__chosen_plugin.class_name]
                 for bank in device_banks:
                     for param_name in bank:

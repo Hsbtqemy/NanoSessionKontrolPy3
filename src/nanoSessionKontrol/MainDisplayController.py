@@ -1,5 +1,5 @@
 #Embedded file name: /Users/versonator/Hudson/live/Projects/AppLive/Resources/MIDI Remote Scripts/MackieControl/MainDisplayController.py
-from MHControlComponent import *
+from .MHControlComponent import *
 
 class MainDisplayController(MHControlComponent):
     """ Controlling all available main displays (the display above the channel strips),
@@ -27,6 +27,7 @@ class MainDisplayController(MHControlComponent):
         self.__bank_channel_offset = 0
         self.__meters_enabled = False
         self.__show_return_tracks = False
+        self.__test = 0
 
     def destroy(self):
         self.enable_meters(False)
@@ -96,9 +97,9 @@ class MainDisplayController(MHControlComponent):
         strip_index = 0
         for display in self.__displays:
             if self.__channel_strip_mode:
-                upper_string = u''
-                lower_string = u''
-                track_index_range = range(self.__bank_channel_offset + display.stack_offset(), self.__bank_channel_offset + display.stack_offset() + NUM_CHANNEL_STRIPS)
+                upper_string = ''
+                lower_string = ''
+                track_index_range = list(range(self.__bank_channel_offset + display.stack_offset(), self.__bank_channel_offset + display.stack_offset() + NUM_CHANNEL_STRIPS))
                 if self.__show_return_tracks:
                     tracks = self.song().return_tracks
                 else:
@@ -116,7 +117,7 @@ class MainDisplayController(MHControlComponent):
                     upper_string += ' '
                     if self.__parameters and self.__parameters[strip_index]:
                         if self.__parameters[strip_index][0]:
-                            lower_string += self.__generate_6_char_string(unicode(self.__parameters[strip_index][0]))
+                            lower_string += self.__generate_6_char_string(str(self.__parameters[strip_index][0]))
                         else:
                             lower_string += self.__generate_6_char_string('')
                     elif self.__channel_strip_strings and self.__channel_strip_strings[strip_index]:
@@ -131,12 +132,10 @@ class MainDisplayController(MHControlComponent):
                     display.send_display_string(lower_string, 1, 0)
             else:
                 ascii_message = '< _1234 guck ma #!?:;_ >'
-                if not self.__test:
-                    self.__test = 0
                 self.__test = self.__test + 1
                 if self.__test > NUM_CHARS_PER_DISPLAY_LINE - len(ascii_message):
                     self.__test = 0
-                self.send_display_string(ascii_message, 0, self.__test)
+                display.send_display_string(ascii_message, 0, self.__test)
 
     def __generate_6_char_string(self, display_string):
         if not display_string:
@@ -156,7 +155,7 @@ class MainDisplayController(MHControlComponent):
 
         else:
             display_string = display_string.center(6)
-        ret = u''
+        ret = ''
         for i in range(6):
             ret += display_string[i]
 

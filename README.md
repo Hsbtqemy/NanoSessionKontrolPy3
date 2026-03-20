@@ -1,5 +1,5 @@
 # nanoSessionKontrol
-A Midi Remote script for controlling Ableton Live 9 using a Korg nanoKontrol2 mixer for live looping.
+A MIDI Remote script for controlling Ableton Live 11/12 using a Korg nanoKontrol2 mixer for live looping.
 
 ### Motivation
 I use Ableton Live session and a Korg nanoKontrol2 mixer to record and loop various instruments (mainly bass, drums, guitar) in the Session view. I record each instrument individually and layer up the tracks like a live looper.
@@ -39,11 +39,40 @@ Holding `Shift` and `M` mute buttons simultaneously will drop in or out the chos
 To install this MIDI Remote Script do the following
 
 * Shut down Live
-* Copy the "nanoSessionKontrol" folder to Ableton's Remote scripts directory e.g. using ` cp -R src/nanoSessionKontrol  "/Applications/Ableton Live 9 Intro.app/Contents/App-Resources/MIDI Remote Scripts"` 
+* Copy the `nanoSessionKontrol` folder from `src` into the User Library `Remote Scripts` folder
+* macOS: `~/Music/Ableton/User Library/Remote Scripts/`
+* Windows: `Documents\Ableton\User Library\Remote Scripts\`
 * Restart Live
 * In the Live->Preferences menu configure the control surface as follows:
 
 ![image](Preferences.jpg)
+
+### Troubleshooting (Live 12)
+* If the script does not appear in Preferences, verify the folder name is exactly `nanoSessionKontrol`.
+* After startup, inspect Ableton `Log.txt` for Python script errors.
+
+### Additions vs Base MackieControl
+Compared to the stock MackieControl behavior, this repository adds custom `MH` workflow changes:
+Base reference: Ableton `MackieControl` remote script (public mirror: `gluon/AbletonLive12_MIDIRemoteScripts`).
+
+* Fixed-length session recording:
+* Set bar length with `Shift` + `R` arm button (`1..8` bars).
+* Track names are annotated with `xN` for the selected length.
+* Transport record triggers fixed-length session recording (`trigger_session_record`).
+* Scene and launch workflow:
+* Marker prev/next buttons navigate scenes.
+* With shift, marker prev/next fires the selected scene.
+* Transport play fires the selected scene.
+* Loop button behavior:
+* Marker loop toggles metronome (instead of arrangement loop).
+* Undo/redo mapping:
+* Fader bank prev/next bank are mapped to `undo` / `redo`.
+* Shift+mute track behavior:
+* Stops all clips on the track, or re-triggers clip in selected scene when stopped.
+
+### License
+This project is released under the Apache License 2.0.  
+See [LICENSE](LICENSE) for the full text.
 
  
 ### Implementation notes

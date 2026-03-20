@@ -1,5 +1,5 @@
 #Embedded file name: /Users/versonator/Hudson/live/Projects/AppLive/Resources/MIDI Remote Scripts/MackieControl/SoftwareController.py
-from MHControlComponent import *
+from .MHControlComponent import *
 
 class SoftwareController(MHControlComponent):
     """Representing the buttons above the transport, including the basic: """
@@ -33,7 +33,7 @@ class SoftwareController(MHControlComponent):
         MHControlComponent.destroy(self)
 
     def handle_function_key_switch_ids(self, switch_id, value):
-        raise 0 or AssertionError
+        pass
 
     def handle_software_controls_switch_ids(self, switch_id, value):
         if switch_id == SID_MOD_SHIFT:
@@ -113,8 +113,9 @@ class SoftwareController(MHControlComponent):
             else:
                 self.application().view.hide_view('Session')
         elif not self.application().view.is_view_visible('Arranger'):
-            raise AssertionError
-            self.shift_is_pressed() and self.application().view.focus_view('Arranger')
+            self.application().view.show_view('Arranger')
+            if self.shift_is_pressed():
+                self.application().view.focus_view('Arranger')
         else:
             self.application().view.hide_view('Arranger')
 

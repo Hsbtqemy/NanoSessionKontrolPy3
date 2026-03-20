@@ -1,13 +1,13 @@
 #Embedded file name: /Users/versonator/Hudson/live/Projects/AppLive/Resources/MIDI Remote Scripts/MackieControl/MackieControl.py
 import re
-from consts import *
-from MainDisplay import MainDisplay
-from MainDisplayController import MainDisplayController
-from TimeDisplay import TimeDisplay
-from ChannelStrip import ChannelStrip, MasterChannelStrip
-from ChannelStripController import ChannelStripController
-from SoftwareController import SoftwareController
-from Transport import Transport
+from .consts import *
+from .MainDisplay import MainDisplay
+from .MainDisplayController import MainDisplayController
+from .TimeDisplay import TimeDisplay
+from .ChannelStrip import ChannelStrip, MasterChannelStrip
+from .ChannelStripController import ChannelStripController
+from .SoftwareController import SoftwareController
+from .Transport import Transport
 import Live
 import MidiRemoteScript
 
@@ -44,7 +44,7 @@ class MHControl:
         self.__shift_is_pressed = False
         self.__fixed_record_bar_length = 4 #MH
         self.__option_is_pressed = False
-        self.__ctrl_is_pressed = False
+        self.__control_is_pressed = False
         self.__alt_is_pressed = False
 
     def disconnect(self):
@@ -56,10 +56,11 @@ class MHControl:
            You can connect yourself to other running scripts here, as we do it
            connect the extension modules (MackieControlXTs).
         """
+        MackieControlXT = None
         try:
             from MackieControlXT.MackieControlXT import MackieControlXT
-        except:
-            print 'failed to load the MackieControl XT script (might not be installed)'
+        except Exception:
+            print('failed to load the MackieControl XT script (might not be installed)')
 
         found_self = False
         right_extensions = []
@@ -67,7 +68,7 @@ class MHControl:
         for s in instanciated_scripts:
             if s is self:
                 found_self = True
-            elif isinstance(s, MackieControlXT):
+            elif MackieControlXT and isinstance(s, MackieControlXT):
                 s.set_mackie_control_main(self)
                 if found_self:
                     right_extensions.append(s)

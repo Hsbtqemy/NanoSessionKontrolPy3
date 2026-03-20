@@ -1,5 +1,5 @@
 #Embedded file name: /Users/versonator/Hudson/live/Projects/AppLive/Resources/MIDI Remote Scripts/MackieControl/TimeDisplay.py
-from MHControlComponent import *
+from .MHControlComponent import *
 
 class TimeDisplay(MHControlComponent):
     """Represents the Mackie Controls Time-Display, plus the two LED's that show the"""
@@ -55,10 +55,10 @@ class TimeDisplay(MHControlComponent):
             self.__send_time_string(time_string, show_points=True)
 
     def __send_time_string(self, time_string, show_points):
-#MH        raise len(time_string) >= 10 or AssertionError
+        padded_time = ([' '] * 10 + list(time_string))[-10:]
         for c in range(0, 10):
-            char = time_string[9 - c].upper()
-            char_code = g7_seg_led_conv_table[char]
+            char = padded_time[9 - c].upper()
+            char_code = g7_seg_led_conv_table.get(char, g7_seg_led_conv_table[' '])
             if show_points and c in (3, 5, 7):
                 char_code += 64
             self.send_midi((176, 64 + c, char_code))

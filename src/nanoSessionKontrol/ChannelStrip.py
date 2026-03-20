@@ -1,7 +1,7 @@
 #Embedded file name: /Users/versonator/Hudson/live/Projects/AppLive/Resources/MIDI Remote Scripts/MackieControl/ChannelStrip.py
 from itertools import chain
 
-from MHControlComponent import *
+from .MHControlComponent import *
 
 
 class ChannelStrip(MHControlComponent):
@@ -119,7 +119,7 @@ class ChannelStrip(MHControlComponent):
 
     def handle_channel_strip_switch_ids(self, sw_id, value):
         if sw_id in range(SID_RECORD_ARM_BASE, SID_RECORD_ARM_BASE + NUM_CHANNEL_STRIPS):
-            if sw_id - SID_RECORD_ARM_BASE is self.__strip_index:
+            if sw_id - SID_RECORD_ARM_BASE == self.__strip_index:
                 if value == BUTTON_PRESSED:
                     if self.song().exclusive_arm:
                         exclusive = not self.control_is_pressed()
@@ -133,7 +133,7 @@ class ChannelStrip(MHControlComponent):
                         self.__toggle_arm_track(exclusive)
 #                    self.__toggle_arm_track(exclusive)
         elif sw_id in range(SID_SOLO_BASE, SID_SOLO_BASE + NUM_CHANNEL_STRIPS):
-            if sw_id - SID_SOLO_BASE is self.__strip_index:
+            if sw_id - SID_SOLO_BASE == self.__strip_index:
                 if value == BUTTON_PRESSED:
                     if self.song().exclusive_solo:
                         exclusive = not self.control_is_pressed()
@@ -141,19 +141,19 @@ class ChannelStrip(MHControlComponent):
                         exclusive = self.control_is_pressed()
                     self.__toggle_solo_track(exclusive)
         elif sw_id in range(SID_MUTE_BASE, SID_MUTE_BASE + NUM_CHANNEL_STRIPS):
-            if sw_id - SID_MUTE_BASE is self.__strip_index:
+            if sw_id - SID_MUTE_BASE == self.__strip_index:
                 if value == BUTTON_PRESSED:
                     self.__toggle_mute_track()
         elif sw_id in range(SID_SELECT_BASE, SID_SELECT_BASE + NUM_CHANNEL_STRIPS):
-            if sw_id - SID_SELECT_BASE is self.__strip_index:
+            if sw_id - SID_SELECT_BASE == self.__strip_index:
                 if value == BUTTON_PRESSED:
                     self.__select_track()
         elif sw_id in range(SID_VPOD_PUSH_BASE, SID_VPOD_PUSH_BASE + NUM_CHANNEL_STRIPS):
-            if sw_id - SID_VPOD_PUSH_BASE is self.__strip_index:
+            if sw_id - SID_VPOD_PUSH_BASE == self.__strip_index:
                 if value == BUTTON_PRESSED and self.__channel_strip_controller != None:
                     self.__channel_strip_controller.handle_pressed_v_pot(self.__strip_index, self.__stack_offset)
         elif sw_id in fader_touch_switch_ids:
-            if sw_id - SID_FADER_TOUCH_SENSE_BASE is self.__strip_index:
+            if sw_id - SID_FADER_TOUCH_SENSE_BASE == self.__strip_index:
                 if value == BUTTON_PRESSED or value == BUTTON_RELEASED:
                     if self.__channel_strip_controller != None:
                         touched = value == BUTTON_PRESSED
@@ -161,7 +161,7 @@ class ChannelStrip(MHControlComponent):
                         self.__channel_strip_controller.handle_fader_touch(self.__strip_index, self.__stack_offset, touched)
 
     def handle_vpot_rotation(self, strip_index, cc_value):
-        if strip_index is self.__strip_index and self.__channel_strip_controller != None:
+        if strip_index == self.__strip_index and self.__channel_strip_controller != None:
             self.__channel_strip_controller.handle_vpot_rotation(self.__strip_index, self.__stack_offset, cc_value)
 
     def refresh_state(self):
